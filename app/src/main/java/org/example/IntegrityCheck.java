@@ -6,6 +6,10 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.stream.Stream;
+import java.security.MessageDigest;
+import java.io.InputStream;
+import java.util.HexFormat;
+import java.security.NoSuchAlgorithmException;
 
 public class IntegrityCheck {
 
@@ -19,6 +23,7 @@ public class IntegrityCheck {
         try {
             for (Path file : scan(dir)) {
                 System.out.println(file);
+                System.out.println(hash(file));
             }
         }catch (IOException e){
             System.out.println("Fehler beim Lesen von " + dir + ": " + e.getMessage());
@@ -32,5 +37,22 @@ public class IntegrityCheck {
                     .filter(Files::isRegularFile)
                     .toList();
         }
+    }
+
+    static String hash(Path file) throws IOException {
+        MessageDigest digest;
+        try {
+            digest = MessageDigest.getInstance("SHA-256");
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 not available", e);
+        }
+        try (InputStream in = Files.newInputStream(file)) {
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = in.read(buffer)) != -1) {
+                digest.update(buffer, 0, read);
+            }
+        }
+        return HexFormat.of().formatHex(digest.digest());
     }
 }
