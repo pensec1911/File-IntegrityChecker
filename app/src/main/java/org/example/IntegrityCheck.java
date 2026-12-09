@@ -79,4 +79,23 @@ public class IntegrityCheck {
         }
         Files.write(baselineFile, lines);
     }
+
+    static Map<Path, String> load(Path baselineFile) throws IOException{
+        Map<Path, String> result = new TreeMap<>();
+
+        List<String> lines = Files.readAllLines(baselineFile);
+
+        int pos;
+        String hash;
+        Path path;
+        for (String line : lines){
+            pos = line.indexOf("  ");
+            hash = line.substring(0,pos);
+            path = Path.of(line.substring(pos + 2));
+
+            result.put(path, hash);
+        }
+
+        return result;
+    }
 }

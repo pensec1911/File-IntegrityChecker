@@ -60,4 +60,18 @@ class IntegrityCheckTest {
                 HALLO_HASH + "  sub/b.txt"
         ), lines);
     }
+
+    @Test
+    void saveAndLoadRoundtrip(@TempDir Path dir) throws IOException {
+
+        Map<Path, String> original = new TreeMap<>();
+        original.put(Path.of("a.txt"), HALLO_HASH);
+        original.put(Path.of("sub/b.txt"), HALLO_HASH);
+        Path baselineFile = dir.resolve("test.baseline");
+
+        IntegrityCheck.save(original, baselineFile);
+        Map<Path, String> loaded = IntegrityCheck.load(baselineFile);
+
+        assertEquals(original, loaded);
+    }
 }
