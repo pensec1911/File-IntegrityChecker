@@ -19,4 +19,13 @@ class IntegrityCheckTest {
 
         assertEquals(2, files.size());
     }
+    @Test
+    void hashReturnsSHA256OfFileContent(@TempDir Path dir) throws IOException {
+        Path file = dir.resolve("a.txt");
+        Files.writeString(file, "hallo");
+
+        String hash = IntegrityCheck.hash(file);
+
+        assertEquals("d3751d33f9cd5049c4af2b462735457e4d3baf130bcbb87f389e349fbaeb20b9", hash);
+    }
 }
