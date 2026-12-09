@@ -12,6 +12,8 @@ import java.util.HexFormat;
 import java.security.NoSuchAlgorithmException;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.ArrayList;
+import java.util.List;
 
 public class IntegrityCheck {
 
@@ -24,6 +26,7 @@ public class IntegrityCheck {
         Path dir = Path.of(args[0]);
         try {
             Map<Path, String> hashes = hashAll(dir);
+            save(hashes, Path.of("../testordner.baseline"));
             for(Map.Entry<Path, String> entry : hashes.entrySet()) {
                 System.out.println(entry.getValue() + " " + entry.getKey());
             }
@@ -66,5 +69,14 @@ public class IntegrityCheck {
             result.put(relative,hash(file));
         }
         return result;
+    }
+
+    static void save(Map<Path, String> hashes, Path baselineFile) throws IOException {
+        List<String> lines = new ArrayList<>();
+
+        for (Map.Entry<Path, String> entry : hashes.entrySet()) {
+            lines.add(entry.getValue() + "  " + entry.getKey());
+        }
+        Files.write(baselineFile, lines);
     }
 }
