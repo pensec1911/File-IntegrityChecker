@@ -10,6 +10,10 @@ import java.security.MessageDigest;
 import java.io.InputStream;
 import java.util.HexFormat;
 import java.security.NoSuchAlgorithmException;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.ArrayList;
+import java.util.List;
 
 public class IntegrityCheck {
 
@@ -21,9 +25,10 @@ public class IntegrityCheck {
         }
         Path dir = Path.of(args[0]);
         try {
-            for (Path file : scan(dir)) {
-                System.out.println(file);
-                System.out.println(hash(file));
+            Map<Path, String> hashes = hashAll(dir);
+            save(hashes, Path.of("../testordner.baseline"));
+            for(Map.Entry<Path, String> entry : hashes.entrySet()) {
+                System.out.println(entry.getValue() + " " + entry.getKey());
             }
         }catch (IOException e){
             System.out.println("Fehler beim Lesen von " + dir + ": " + e.getMessage());
@@ -54,5 +59,43 @@ public class IntegrityCheck {
             }
         }
         return HexFormat.of().formatHex(digest.digest());
+    }
+
+    static Map<Path, String> hashAll(Path dir) throws IOException{
+        Map<Path, String> result = new TreeMap<>();
+
+        for (Path file : scan(dir)) {
+            Path relative = dir.relativize(file);
+            result.put(relative,hash(file));
+        }
+        return result;
+    }
+
+    static void save(Map<Path, String> hashes, Path baselineFile) throws IOException {
+        List<String> lines = new ArrayList<>();
+
+        for (Map.Entry<Path, String> entry : hashes.entrySet()) {
+            lines.add(entry.getValue() + "  " + entry.getKey());
+        }
+        Files.write(baselineFile, lines);
+    }
+
+    static Map<Path, String> load(Path baselineFile) throws IOException{
+        Map<Path, String> result = new TreeMap<>();
+
+        List<String> lines = Files.readAllLines(baselineFile);
+
+        int pos;
+        String hash;
+        Path path;
+        for (String line : lines){
+            pos = line.indexOf("  ");
+            hash = line.substring(0,pos);
+            path = Path.of(line.substring(pos + 2));
+
+            result.put(path, hash);
+        }
+
+        return result;
     }
 }
