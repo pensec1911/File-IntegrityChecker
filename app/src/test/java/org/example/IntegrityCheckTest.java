@@ -6,8 +6,11 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.util.Map;
+
 
 class IntegrityCheckTest {
+    private static final String HALLO_HASH = "d3751d33f9cd5049c4af2b462735457e4d3baf130bcbb87f389e349fbaeb20b9";
 
     @Test
     void scanFindsFilesRecursively(@TempDir Path dir) throws IOException {
@@ -26,6 +29,18 @@ class IntegrityCheckTest {
 
         String hash = IntegrityCheck.hash(file);
 
-        assertEquals("d3751d33f9cd5049c4af2b462735457e4d3baf130bcbb87f389e349fbaeb20b9", hash);
+        assertEquals(HALLO_HASH, hash);
+    }
+    @Test
+    void hashAllReturnsRelativePathsWithHashes(@TempDir Path dir) throws IOException{
+        Files.writeString(dir.resolve("a.txt"),"hallo");
+        Files.createDirectory(dir.resolve("sub"));
+        Files.writeString(dir.resolve("sub/b.txt"), "hallo");
+
+        Map<Path, String> result = IntegrityCheck.hashAll(dir);
+
+        assertEquals(2, result.size());
+        assertEquals(HALLO_HASH, result.get(Path.of("a.txt")));
+        assertEquals(HALLO_HASH, result.get(Path.of("sub/b.txt")));
     }
 }

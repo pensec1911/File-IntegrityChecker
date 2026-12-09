@@ -10,6 +10,8 @@ import java.security.MessageDigest;
 import java.io.InputStream;
 import java.util.HexFormat;
 import java.security.NoSuchAlgorithmException;
+import java.util.Map;
+import java.util.TreeMap;
 
 public class IntegrityCheck {
 
@@ -21,9 +23,9 @@ public class IntegrityCheck {
         }
         Path dir = Path.of(args[0]);
         try {
-            for (Path file : scan(dir)) {
-                System.out.println(file);
-                System.out.println(hash(file));
+            Map<Path, String> hashes = hashAll(dir);
+            for(Map.Entry<Path, String> entry : hashes.entrySet()) {
+                System.out.println(entry.getValue() + " " + entry.getKey());
             }
         }catch (IOException e){
             System.out.println("Fehler beim Lesen von " + dir + ": " + e.getMessage());
@@ -54,5 +56,15 @@ public class IntegrityCheck {
             }
         }
         return HexFormat.of().formatHex(digest.digest());
+    }
+
+    static Map<Path, String> hashAll(Path dir) throws IOException{
+        Map<Path, String> result = new TreeMap<>();
+
+        for (Path file : scan(dir)) {
+            Path relative = dir.relativize(file);
+            result.put(relative,hash(file));
+        }
+        return result;
     }
 }
